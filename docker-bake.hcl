@@ -298,9 +298,7 @@ target "aoflagger" {
   }
 }
 
-# potato's amd64 image includes the casa image's CASA (see docker/potato/Dockerfile).
-# NRAO has no arm64 Linux wheels, and bake builds every target context whether
-# or not the build uses it, so the casa context is only given for amd64.
+# casa is amd64-only, and bake builds target contexts even when unused
 POTATO_HAS_CASA = contains(split(",", PLATFORMS), "linux/amd64")
 
 target "potato" {

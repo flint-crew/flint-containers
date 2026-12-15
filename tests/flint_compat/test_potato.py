@@ -55,13 +55,7 @@ def test_potato_config_and_peel(container, ms_example: Path, tmp_path: Path):
 
 
 def test_potato_gaincal(container, ms_example: Path):
-    """potato's self-calibration of a bright peel, through CASA's gaincal.
-
-    potato uses casatasks in its own process if it can import it, but beside
-    python-casacore that can crash
-    (https://github.com/casacore/python-casacore/issues/251). The image leaves
-    it out of potato's Python, so potato runs gaincal through `casa` instead.
-    """
+    """potato's self-calibration, via `casa` rather than an imported casatasks."""
     from flint.sclient import run_singularity_command
 
     potato = container("potato")
@@ -76,12 +70,11 @@ def test_potato_gaincal(container, ms_example: Path):
     caltable = ms_example.parent / "potato.gcal"
     code = (
         "from potato.wrappers import CASA6, gaincal_wrapper; "
-        "assert not CASA6, 'casatasks is importable beside python-casacore'; "
+        "assert not CASA6; "
         f"gaincal_wrapper(ms='{ms_example}', caltable='{caltable}', "
         "solint=60, calmode='p')"
     )
     run_singularity_command(
         image=potato, command=["python", "-c", code], bind_dirs=[ms_example.parent]
     )
-    log = Path(f"{caltable}.log")  # written by potato
-    assert (caltable / "table.dat").exists(), log.read_text() if log.exists() else ""
+    assert (caltable / "table.dat").exists()

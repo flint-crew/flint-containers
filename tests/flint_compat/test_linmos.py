@@ -8,10 +8,8 @@ import pytest
 
 
 def test_linmos_images(container, packaged_images: list[Path], tmp_path: Path):
-    # flint dropped linmos for patchwork (flint-crew/flint#486); older flint has it.
-    linmos = pytest.importorskip(
-        "flint.coadd.linmos", reason="this flint has no linmos call site"
-    )
+    # Removed in flint-crew/flint#486
+    linmos = pytest.importorskip("flint.coadd.linmos")
     LinmosOptions, linmos_images = linmos.LinmosOptions, linmos.linmos_images
 
     result = linmos_images(

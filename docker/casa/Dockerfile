@@ -1,8 +1,6 @@
 # CASA tasks from NRAO's casatools/casatasks wheels, with a small `casa`
 # command that runs `casa -c <code>` the way flint calls it.
 # NRAO publishes Linux wheels for x86_64 only, so this image is amd64-only.
-# Everything is under /opt/casa (and the data in /opt/casa-data), so the potato
-# image can copy it beside its own Python environment.
 # Build with: docker buildx bake casa
 
 FROM build-base AS build
@@ -26,17 +24,13 @@ RUN uv venv --python /usr/bin/python3 /opt/casa/venv \
 
 # CASA's data package. NRAO serves dated versions; the installed version is
 # recorded in /opt/casa-data/readme.txt. Changing CASA_DATA_REFRESH fetches again.
-# Several CI jobs fetch it at once (casa, and potato on amd64), and NRAO's server
-# sometimes fails a request, so a failed fetch is tried again from scratch.
+# NRAO's server sometimes fails a request, so retry.
 FROM build AS casa-data
 ARG CASA_DATA_REFRESH
-RUN for attempt in 1 2 3 4 5; do \
+RUN for i in 1 2 3; do \
         rm -rf /opt/casa-data; \
-        /opt/casa/venv/bin/python -c "import casaconfig; casaconfig.pull_data('/opt/casa-data')" \
-            && break; \
-        if [ "${attempt}" = 5 ]; then exit 1; fi; \
-        echo "CASA data fetch ${attempt} failed; retrying in $((attempt * 30))s" >&2; \
-        sleep $((attempt * 30)); \
+        /opt/casa/venv/bin/python -c "import casaconfig; casaconfig.pull_data('/opt/casa-data')" && break; \
+        [ "$i" = 3 ] && exit 1; sleep 60; \
     done \
  && cat /opt/casa-data/readme.txt
 

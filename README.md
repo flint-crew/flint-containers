@@ -37,7 +37,7 @@ If step 2 fails (glibc older than 2.33), run `grep -o -w -m1 -e avx512f -e avx2 
 
 A tag built for a newer CPU exits at once with `Illegal instruction`.
 
-`latest`, `latest-x86-64-v3` and `latest-x86-64-v4` point to the newest release. aegean, casa and askapsoft have no compiled code, and rclone gains little from a CPU-specific build, so their v3 and v4 tags are the plain image. casa and askapsoft are amd64 only and run under Rosetta on Apple Silicon. For the same reason the arm64 potato image has no CASA, so it can't self-calibrate a peel.
+`latest`, `latest-x86-64-v3` and `latest-x86-64-v4` point to the newest release. aegean, casa and askapsoft have no compiled code, and rclone gains little from a CPU-specific build, so their v3 and v4 tags are the plain image. casa and askapsoft are amd64 only and run under Rosetta on Apple Silicon. So is CASA in the potato image.
 
 ## Images
 
@@ -57,7 +57,7 @@ To see the versions inside an image, run `docker inspect --format '{{json .Confi
 - Every image except askapsoft uses one Ubuntu 24.04 base and one casacore build (3.7.1).
 - casacore's measures data is in `/opt/measures`. `/opt/measures/SOURCE` records where and when it was downloaded.
 - The `casa` command runs `casa -c <code>` with `casatasks`. The GUI, plotms and interactive shell are not included.
-- In the potato image, `casatasks` is in its own Python environment in `/opt/casa/venv`, apart from potato's `/opt/venv`. Loading casatasks and python-casacore in one process can crash ([python-casacore#251](https://github.com/casacore/python-casacore/issues/251)), so potato runs `gaincal`, `bandpass` and `flagdata` through `casa` instead.
+- In the potato image, casatasks is kept out of potato's Python ([python-casacore#251](https://github.com/casacore/python-casacore/issues/251)); potato calls `casa` instead.
 - askapsoft is CSIRO's published image, pinned by digest, because its source is not public.
 - rclone is compiled with the Go image pinned in `GOLANG_IMAGE`. A new rclone release may need a newer Go: its `go.mod` says which.
 
