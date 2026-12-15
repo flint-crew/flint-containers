@@ -360,8 +360,9 @@ target "aegean" {
 }
 
 target "casa" {
-  inherits = ["_common"]
-  context  = "docker/casa"
+  inherits  = ["_common"]
+  context   = "docker/casa"
+  platforms = ["linux/amd64"] # NRAO's wheels are x86_64 only
   contexts = {
     build-base   = "target:build-base"
     runtime-base = "target:runtime-base"
