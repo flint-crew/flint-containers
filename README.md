@@ -37,7 +37,7 @@ If step 2 fails (glibc older than 2.33), run `grep -o -w -m1 -e avx512f -e avx2 
 
 A tag built for a newer CPU exits at once with `Illegal instruction`.
 
-`latest`, `latest-x86-64-v3` and `latest-x86-64-v4` point to the newest release. aegean, casa and askapsoft have no compiled code, and rclone gains little from a CPU-specific build, so their v3 and v4 tags are the plain image. casa and askapsoft are amd64 only and run under Rosetta on Apple Silicon.
+`latest`, `latest-x86-64-v3` and `latest-x86-64-v4` point to the newest release. aegean, casa and askapsoft have no compiled code, and rclone gains little from a CPU-specific build, so their v3 and v4 tags are the plain image. casa and askapsoft are amd64 only and run under Rosetta on Apple Silicon. For the same reason the arm64 potato image has no CASA, so it can't self-calibrate a peel.
 
 ## Images
 
@@ -46,7 +46,7 @@ A tag built for a newer CPU exits at once with `Illegal instruction`.
 | `calibrate` | [calibrate](https://github.com/flint-crew/calibrate), André Offringa's calibrate modified by Emil Lenc for ASKAP | `calibrate`, `applysolutions`, `addmodel` |
 | `wsclean` | [WSClean](https://wsclean.readthedocs.io/) with [IDG](https://idg.readthedocs.io/) and [EveryBeam](https://everybeam.readthedocs.io/) | `wsclean` |
 | `aoflagger` | [AOFlagger](https://aoflagger.readthedocs.io/), without the GUI tools | `aoflagger` |
-| `potato` | [PotatoPeel](https://gitlab.com/Sunmish/potato) by Stefan Duchesne, with WSClean and python-casacore | `hot_potato`, `peel_configuration.py` |
+| `potato` | [PotatoPeel](https://gitlab.com/Sunmish/potato) by Stefan Duchesne, with WSClean, python-casacore and (amd64 only) the casa image's `casa` command | `hot_potato`, `peel_configuration.py` |
 | `aegean` | [AegeanTools](https://github.com/PaulHancock/Aegean) by Paul Hancock | `BANE`, `aegean` |
 | `casa` | [CASA](https://casa.nrao.edu/) tasks from `casatasks` | `mstransform`, `cvel`, `gaincal`, `applycal` |
 | `askapsoft` | [ASKAPsoft](https://www.atnf.csiro.au/computing/software/askapsoft/sdp/docs/current) from CSIRO | `linmos` |
@@ -57,6 +57,7 @@ To see the versions inside an image, run `docker inspect --format '{{json .Confi
 - Every image except askapsoft uses one Ubuntu 24.04 base and one casacore build (3.7.1).
 - casacore's measures data is in `/opt/measures`. `/opt/measures/SOURCE` records where and when it was downloaded.
 - The `casa` command runs `casa -c <code>` with `casatasks`. The GUI, plotms and interactive shell are not included.
+- In the potato image, `casatasks` is in its own Python environment in `/opt/casa/venv`, apart from potato's `/opt/venv`. Loading casatasks and python-casacore in one process can crash ([python-casacore#251](https://github.com/casacore/python-casacore/issues/251)), so potato runs `gaincal`, `bandpass` and `flagdata` through `casa` instead.
 - askapsoft is CSIRO's published image, pinned by digest, because its source is not public.
 - rclone is compiled with the Go image pinned in `GOLANG_IMAGE`. A new rclone release may need a newer Go: its `go.mod` says which.
 

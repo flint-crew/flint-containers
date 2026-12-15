@@ -1,7 +1,16 @@
 # potato, on top of the wsclean image it calls.
 # python-casacore is built against the image's casacore rather than using the
 # PyPI wheel, which bundles its own copy.
+#
+# potato self-calibrates bright peels with CASA's gaincal, bandpass and
+# flagdata. On amd64 the image has the casa image's `casa` command, in its own
+# Python environment. casatasks must not be importable from potato's Python:
+# potato would then load it beside python-casacore, and the two casacore copies
+# clash (https://github.com/casacore/python-casacore/issues/251). Without it,
+# potato runs each task as `casa ... -c "<task>(...)"` in a separate process.
 # Build with: docker buildx bake potato
+
+ARG TARGETARCH
 
 FROM casacore-build AS build
 ARG MARCH
@@ -31,6 +40,19 @@ RUN version="${PYTHON_CASACORE#v}" \
 COPY --from=potato-src / /src/potato
 RUN uv pip install --python /opt/venv/bin/python /src/potato
 
-FROM wsclean AS potato
+FROM wsclean AS potato-common
 COPY --from=build /opt/venv /opt/venv
 ENV PATH=/opt/venv/bin:${PATH}
+
+# NRAO publishes casatools wheels for x86_64 Linux only, so arm64 has no CASA.
+# docker-bake.hcl supplies the casa context for amd64 builds only.
+FROM potato-common AS potato-arm64
+
+# /opt/casa/venv is left off PATH, so `python` stays potato's.
+FROM potato-common AS potato-amd64
+COPY --from=casa /opt/casa /opt/casa
+COPY --from=casa /opt/casa-data /opt/casa-data
+ENV PATH=${PATH}:/opt/casa/bin \
+    CASASITECONFIG=/opt/casa/casasiteconfig.py
+
+FROM potato-${TARGETARCH} AS potato

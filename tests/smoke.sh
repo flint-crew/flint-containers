@@ -94,6 +94,17 @@ case "$name" in
         expect_output "usage: peel_configuration.py" peel_configuration.py -h
         expect_output "WSClean version" wsclean --version
         check "python-casacore imports" python -c "import casacore.tables"
+        # potato imports casatasks itself when it can, which would load it
+        # beside python-casacore: https://github.com/casacore/python-casacore/issues/251
+        check "casatasks not importable beside python-casacore" python -c \
+            "import importlib.util as u; assert u.find_spec('casatasks') is None"
+        # NRAO publishes casatools for x86_64 Linux only
+        if [ "$(docker image inspect --format '{{.Architecture}}' "$image")" = amd64 ]; then
+            expect_output "$(label_version casatasks)" casa -c "import casatasks; print(casatasks.version_string())"
+            # The way potato calls CASA (potato/wrappers.py)
+            expect_output "True True True True True" casa --nogui --agg --nologger -c \
+                "print(callable(gaincal), callable(bandpass), callable(flagdata), callable(split), callable(delmod))"
+        fi
         ;;
     aegean)
         expect_output "$(label_version aegean)" aegean --version

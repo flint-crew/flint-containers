@@ -298,29 +298,40 @@ target "aoflagger" {
   }
 }
 
+# potato's amd64 image includes the casa image's CASA (see docker/potato/Dockerfile).
+# NRAO has no arm64 Linux wheels, and bake builds every target context whether
+# or not the build uses it, so the casa context is only given for amd64.
+POTATO_HAS_CASA = contains(split(",", PLATFORMS), "linux/amd64")
+
 target "potato" {
   inherits = ["_common"]
   context  = "docker/potato"
-  contexts = {
-    casacore-build      = "target:casacore-build"
-    wsclean             = "target:wsclean"
-    python-casacore-src = git("https://github.com/casacore/python-casacore.git", PYTHON_CASACORE)
-    potato-src          = git("https://gitlab.com/Sunmish/potato.git", POTATO)
-    uv                  = "docker-image://${UV_IMAGE}"
-  }
+  contexts = merge(
+    {
+      casacore-build      = "target:casacore-build"
+      wsclean             = "target:wsclean"
+      python-casacore-src = git("https://github.com/casacore/python-casacore.git", PYTHON_CASACORE)
+      potato-src          = git("https://gitlab.com/Sunmish/potato.git", POTATO)
+      uv                  = "docker-image://${UV_IMAGE}"
+    },
+    POTATO_HAS_CASA ? { casa = "target:casa" } : {},
+  )
   args = {
     PYTHON_CASACORE = PYTHON_CASACORE
   }
   tags       = tags("potato")
   cache-from = cache_from("potato")
   cache-to   = cache_to("potato")
-  labels = {
-    "io.github.flint-crew.casacore"        = CASACORE
-    "io.github.flint-crew.python-casacore" = PYTHON_CASACORE
-    "io.github.flint-crew.wsclean"         = WSCLEAN
-    "io.github.flint-crew.potato"          = POTATO
-    "io.github.flint-crew.march"           = MARCH
-  }
+  labels = merge(
+    {
+      "io.github.flint-crew.casacore"        = CASACORE
+      "io.github.flint-crew.python-casacore" = PYTHON_CASACORE
+      "io.github.flint-crew.wsclean"         = WSCLEAN
+      "io.github.flint-crew.potato"          = POTATO
+      "io.github.flint-crew.march"           = MARCH
+    },
+    POTATO_HAS_CASA ? { "io.github.flint-crew.casatasks" = CASA } : {},
+  )
 }
 
 target "aegean" {
