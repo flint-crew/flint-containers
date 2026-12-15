@@ -1,7 +1,12 @@
 # potato, on top of the wsclean image it calls.
 # python-casacore is built against the image's casacore rather than using the
 # PyPI wheel, which bundles its own copy.
+# CASA (amd64 only) is kept out of potato's Python, so potato calls `casa`
+# instead of importing casatasks beside python-casacore:
+# https://github.com/casacore/python-casacore/issues/251
 # Build with: docker buildx bake potato
+
+ARG TARGETARCH
 
 FROM casacore-build AS build
 ARG MARCH
@@ -31,6 +36,16 @@ RUN version="${PYTHON_CASACORE#v}" \
 COPY --from=potato-src / /src/potato
 RUN uv pip install --python /opt/venv/bin/python /src/potato
 
-FROM wsclean AS potato
+FROM wsclean AS potato-common
 COPY --from=build /opt/venv /opt/venv
 ENV PATH=/opt/venv/bin:${PATH}
+
+FROM potato-common AS potato-arm64
+
+FROM potato-common AS potato-amd64
+COPY --from=casa /opt/casa /opt/casa
+COPY --from=casa /opt/casa-data /opt/casa-data
+ENV PATH=${PATH}:/opt/casa/bin \
+    CASASITECONFIG=/opt/casa/casasiteconfig.py
+
+FROM potato-${TARGETARCH} AS potato

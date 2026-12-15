@@ -1,4 +1,4 @@
-#!/opt/venv/bin/python
+#!/opt/casa/venv/bin/python
 """Run `casa -c <code>` with casatasks, in place of the full CASA application.
 
 flint runs commands without a shell and splits them on whitespace, so the

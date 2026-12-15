@@ -94,6 +94,14 @@ case "$name" in
         expect_output "usage: peel_configuration.py" peel_configuration.py -h
         expect_output "WSClean version" wsclean --version
         check "python-casacore imports" python -c "import casacore.tables"
+        # python-casacore#251
+        check "casatasks not importable" python -c \
+            "import importlib.util as u; assert u.find_spec('casatasks') is None"
+        if [ "$(docker image inspect --format '{{.Architecture}}' "$image")" = amd64 ]; then
+            expect_output "$(label_version casatasks)" casa -c "import casatasks; print(casatasks.version_string())"
+            expect_output "True True True True True" casa --nogui --agg --nologger -c \
+                "print(callable(gaincal), callable(bandpass), callable(flagdata), callable(split), callable(delmod))"
+        fi
         ;;
     aegean)
         expect_output "$(label_version aegean)" aegean --version

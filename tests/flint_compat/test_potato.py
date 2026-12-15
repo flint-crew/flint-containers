@@ -1,4 +1,4 @@
-"""flint's potato call sites: peel_configuration.py and hot_potato."""
+"""flint's potato call sites (peel_configuration.py, hot_potato) and potato's gaincal."""
 
 from __future__ import annotations
 
@@ -52,3 +52,29 @@ def test_potato_config_and_peel(container, ms_example: Path, tmp_path: Path):
             c=config.config_path, tmp=tmp_path, minpeelflux=0.0
         ),
     )
+
+
+def test_potato_gaincal(container, ms_example: Path):
+    """potato's self-calibration, via `casa` rather than an imported casatasks."""
+    from flint.sclient import run_singularity_command
+
+    potato = container("potato")
+
+    # gaincal needs a model: use a copy of the data.
+    with table(str(ms_example), readonly=False, ack=False) as tab:
+        description = tab.getcoldesc("DATA")
+        description["name"] = "MODEL_DATA"
+        tab.addcols(description)
+        tab.putcol("MODEL_DATA", tab.getcol("DATA"))
+
+    caltable = ms_example.parent / "potato.gcal"
+    code = (
+        "from potato.wrappers import CASA6, gaincal_wrapper; "
+        "assert not CASA6; "
+        f"gaincal_wrapper(ms='{ms_example}', caltable='{caltable}', "
+        "solint=60, calmode='p')"
+    )
+    run_singularity_command(
+        image=potato, command=["python", "-c", code], bind_dirs=[ms_example.parent]
+    )
+    assert (caltable / "table.dat").exists()

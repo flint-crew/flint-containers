@@ -117,15 +117,25 @@ function "tags" {
 
 function "cache_from" {
   params = [name]
-  result = CACHE_REF == "" ? [] : concat(
-    CACHE_SCOPE == "" ? [] : ["type=registry,ref=${CACHE_REF}:${name}-${MARCH}-${CACHE_SCOPE}"],
-    ["type=registry,ref=${CACHE_REF}:${name}-${MARCH}"],
-  )
+  result = cache_from_march(name, MARCH)
 }
 
 function "cache_to" {
   params = [name]
-  result = CACHE_REF != "" && CACHE_PUSH ? ["type=registry,ref=${CACHE_REF}:${name}-${MARCH}${CACHE_SCOPE == "" ? "" : "-${CACHE_SCOPE}"},mode=max,ignore-error=true"] : []
+  result = cache_to_march(name, MARCH)
+}
+
+function "cache_from_march" {
+  params = [name, march]
+  result = CACHE_REF == "" ? [] : concat(
+    CACHE_SCOPE == "" ? [] : ["type=registry,ref=${CACHE_REF}:${name}-${march}-${CACHE_SCOPE}"],
+    ["type=registry,ref=${CACHE_REF}:${name}-${march}"],
+  )
+}
+
+function "cache_to_march" {
+  params = [name, march]
+  result = CACHE_REF != "" && CACHE_PUSH ? ["type=registry,ref=${CACHE_REF}:${name}-${march}${CACHE_SCOPE == "" ? "" : "-${CACHE_SCOPE}"},mode=max,ignore-error=true"] : []
 }
 
 function "git" {
@@ -298,29 +308,38 @@ target "aoflagger" {
   }
 }
 
+# casa is amd64-only, and bake builds target contexts even when unused
+POTATO_HAS_CASA = contains(split(",", PLATFORMS), "linux/amd64")
+
 target "potato" {
   inherits = ["_common"]
   context  = "docker/potato"
-  contexts = {
-    casacore-build      = "target:casacore-build"
-    wsclean             = "target:wsclean"
-    python-casacore-src = git("https://github.com/casacore/python-casacore.git", PYTHON_CASACORE)
-    potato-src          = git("https://gitlab.com/Sunmish/potato.git", POTATO)
-    uv                  = "docker-image://${UV_IMAGE}"
-  }
+  contexts = merge(
+    {
+      casacore-build      = "target:casacore-build"
+      wsclean             = "target:wsclean"
+      python-casacore-src = git("https://github.com/casacore/python-casacore.git", PYTHON_CASACORE)
+      potato-src          = git("https://gitlab.com/Sunmish/potato.git", POTATO)
+      uv                  = "docker-image://${UV_IMAGE}"
+    },
+    POTATO_HAS_CASA ? { casa = "target:casa" } : {},
+  )
   args = {
     PYTHON_CASACORE = PYTHON_CASACORE
   }
   tags       = tags("potato")
   cache-from = cache_from("potato")
   cache-to   = cache_to("potato")
-  labels = {
-    "io.github.flint-crew.casacore"        = CASACORE
-    "io.github.flint-crew.python-casacore" = PYTHON_CASACORE
-    "io.github.flint-crew.wsclean"         = WSCLEAN
-    "io.github.flint-crew.potato"          = POTATO
-    "io.github.flint-crew.march"           = MARCH
-  }
+  labels = merge(
+    {
+      "io.github.flint-crew.casacore"        = CASACORE
+      "io.github.flint-crew.python-casacore" = PYTHON_CASACORE
+      "io.github.flint-crew.wsclean"         = WSCLEAN
+      "io.github.flint-crew.potato"          = POTATO
+      "io.github.flint-crew.march"           = MARCH
+    },
+    POTATO_HAS_CASA ? { "io.github.flint-crew.casatasks" = CASA } : {},
+  )
 }
 
 target "aegean" {
@@ -341,8 +360,9 @@ target "aegean" {
 }
 
 target "casa" {
-  inherits = ["_common"]
-  context  = "docker/casa"
+  inherits  = ["_common"]
+  context   = "docker/casa"
+  platforms = ["linux/amd64"] # NRAO's wheels are x86_64 only
   contexts = {
     build-base   = "target:build-base"
     runtime-base = "target:runtime-base"
@@ -354,8 +374,9 @@ target "casa" {
     CASA_DATA_REFRESH = CASA_DATA_REFRESH
   }
   tags       = tags("casa")
-  cache-from = cache_from("casa")
-  cache-to   = cache_to("casa")
+  # One cache for every amd64 job: casa has no compiled code
+  cache-from = cache_from_march("casa", "x86-64")
+  cache-to   = cache_to_march("casa", "x86-64")
   labels = {
     "io.github.flint-crew.casatasks" = CASA
   }
