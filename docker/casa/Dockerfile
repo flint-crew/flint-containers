@@ -26,9 +26,18 @@ RUN uv venv --python /usr/bin/python3 /opt/casa/venv \
 
 # CASA's data package. NRAO serves dated versions; the installed version is
 # recorded in /opt/casa-data/readme.txt. Changing CASA_DATA_REFRESH fetches again.
+# Several CI jobs fetch it at once (casa, and potato on amd64), and NRAO's server
+# sometimes fails a request, so a failed fetch is tried again from scratch.
 FROM build AS casa-data
 ARG CASA_DATA_REFRESH
-RUN /opt/casa/venv/bin/python -c "import casaconfig; casaconfig.pull_data('/opt/casa-data')" \
+RUN for attempt in 1 2 3 4 5; do \
+        rm -rf /opt/casa-data; \
+        /opt/casa/venv/bin/python -c "import casaconfig; casaconfig.pull_data('/opt/casa-data')" \
+            && break; \
+        if [ "${attempt}" = 5 ]; then exit 1; fi; \
+        echo "CASA data fetch ${attempt} failed; retrying in $((attempt * 30))s" >&2; \
+        sleep $((attempt * 30)); \
+    done \
  && cat /opt/casa-data/readme.txt
 
 FROM runtime-base AS casa

@@ -4,9 +4,15 @@ from __future__ import annotations
 
 from pathlib import Path
 
+import pytest
+
 
 def test_linmos_images(container, packaged_images: list[Path], tmp_path: Path):
-    from flint.coadd.linmos import LinmosOptions, linmos_images
+    # flint dropped linmos for patchwork (flint-crew/flint#486); older flint has it.
+    linmos = pytest.importorskip(
+        "flint.coadd.linmos", reason="this flint has no linmos call site"
+    )
+    LinmosOptions, linmos_images = linmos.LinmosOptions, linmos.linmos_images
 
     result = linmos_images(
         images=packaged_images,
