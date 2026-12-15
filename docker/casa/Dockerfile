@@ -40,5 +40,7 @@ COPY --from=build /opt/casa/venv /opt/casa/venv
 COPY --from=casa-data /opt/casa-data /opt/casa-data
 COPY casasiteconfig.py /opt/casa/casasiteconfig.py
 COPY --chmod=755 casa /opt/casa/bin/casa
+# The venv's old path
+RUN ln -s /opt/casa/venv /opt/venv
 ENV PATH=/opt/casa/bin:/opt/casa/venv/bin:${PATH} \
     CASASITECONFIG=/opt/casa/casasiteconfig.py
