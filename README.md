@@ -37,7 +37,7 @@ If step 2 fails (glibc older than 2.33), run `grep -o -w -m1 -e avx512f -e avx2 
 
 A tag built for a newer CPU exits at once with `Illegal instruction`.
 
-`latest`, `latest-x86-64-v3` and `latest-x86-64-v4` point to the newest release. aegean, casa and askapsoft have no compiled code, and rclone gains little from a CPU-specific build, so their v3 and v4 tags are the plain image. casa and askapsoft are amd64 only and run under Rosetta on Apple Silicon. So is CASA in the potato image.
+`latest`, `latest-x86-64-v3` and `latest-x86-64-v4` point to the newest release. aegean, casa and askapsoft have no compiled code, and rclone gains little from a CPU-specific build, so their v3 and v4 tags are the plain image. casa and askapsoft are amd64 only and run under Rosetta on Apple Silicon. The arm64 potato image has no CASA.
 
 ## Images
 

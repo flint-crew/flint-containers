@@ -52,6 +52,10 @@ jobs:
       - run: shellcheck tests/*.sh
       - run: ruff check .
       - run: ruff format --check .
+      - uses: docker/setup-buildx-action@v4
+        with:
+          version: v0.39.1
+          driver: docker
       - run: docker buildx bake --print > /dev/null
       # Reads the upstream build files at the pinned versions and fails here,
       # before the long builds start, if they can't work together.
@@ -405,6 +409,8 @@ jobs:
           path: digests
 
       - uses: docker/setup-buildx-action@v4
+        with:
+          version: v0.39.1
 
       - uses: docker/login-action@v4
         with:

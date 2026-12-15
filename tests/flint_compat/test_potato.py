@@ -1,4 +1,4 @@
-"""flint's potato call sites: peel_configuration.py and hot_potato."""
+"""flint's potato call sites (peel_configuration.py, hot_potato) and potato's gaincal."""
 
 from __future__ import annotations
 

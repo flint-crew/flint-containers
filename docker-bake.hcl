@@ -117,15 +117,25 @@ function "tags" {
 
 function "cache_from" {
   params = [name]
-  result = CACHE_REF == "" ? [] : concat(
-    CACHE_SCOPE == "" ? [] : ["type=registry,ref=${CACHE_REF}:${name}-${MARCH}-${CACHE_SCOPE}"],
-    ["type=registry,ref=${CACHE_REF}:${name}-${MARCH}"],
-  )
+  result = cache_from_march(name, MARCH)
 }
 
 function "cache_to" {
   params = [name]
-  result = CACHE_REF != "" && CACHE_PUSH ? ["type=registry,ref=${CACHE_REF}:${name}-${MARCH}${CACHE_SCOPE == "" ? "" : "-${CACHE_SCOPE}"},mode=max,ignore-error=true"] : []
+  result = cache_to_march(name, MARCH)
+}
+
+function "cache_from_march" {
+  params = [name, march]
+  result = CACHE_REF == "" ? [] : concat(
+    CACHE_SCOPE == "" ? [] : ["type=registry,ref=${CACHE_REF}:${name}-${march}-${CACHE_SCOPE}"],
+    ["type=registry,ref=${CACHE_REF}:${name}-${march}"],
+  )
+}
+
+function "cache_to_march" {
+  params = [name, march]
+  result = CACHE_REF != "" && CACHE_PUSH ? ["type=registry,ref=${CACHE_REF}:${name}-${march}${CACHE_SCOPE == "" ? "" : "-${CACHE_SCOPE}"},mode=max,ignore-error=true"] : []
 }
 
 function "git" {
@@ -363,8 +373,9 @@ target "casa" {
     CASA_DATA_REFRESH = CASA_DATA_REFRESH
   }
   tags       = tags("casa")
-  cache-from = cache_from("casa")
-  cache-to   = cache_to("casa")
+  # One cache for every amd64 job: casa has no compiled code
+  cache-from = cache_from_march("casa", "x86-64")
+  cache-to   = cache_to_march("casa", "x86-64")
   labels = {
     "io.github.flint-crew.casatasks" = CASA
   }
