@@ -24,12 +24,13 @@ RUN uv venv --python /usr/bin/python3 /opt/casa/venv \
 
 # CASA's data package. NRAO serves dated versions; the installed version is
 # recorded in /opt/casa-data/readme.txt. Changing CASA_DATA_REFRESH fetches again.
-# NRAO's server sometimes fails a request, so retry.
+# skipnetworkcheck: casaconfig's captive-portal check (Google/Cloudflare) fails
+# on CI runners. NRAO's server sometimes fails a request, so retry.
 FROM build AS casa-data
 ARG CASA_DATA_REFRESH
 RUN for i in 1 2 3; do \
         rm -rf /opt/casa-data; \
-        /opt/casa/venv/bin/python -c "import casaconfig; casaconfig.pull_data('/opt/casa-data')" && break; \
+        /opt/casa/venv/bin/python -c "import casaconfig, casaconfig.config as c; c.skipnetworkcheck = True; casaconfig.pull_data('/opt/casa-data')" && break; \
         [ "$i" = 3 ] && exit 1; sleep 60; \
     done \
  && cat /opt/casa-data/readme.txt
