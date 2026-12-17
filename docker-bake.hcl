@@ -37,7 +37,7 @@ variable "EVERYBEAM" { default = "v0.9.1" }
 variable "AOFLAGGER" { default = "v3.5.0" }
 
 # https://gitlab.com/Sunmish/potato (no tags, so a commit)
-variable "POTATO" { default = "4bb494010ef690318246dc5673127f4f87a7fa82" }
+variable "POTATO" { default = "1f7a1e3fece16b152675f32ab7dd57ef0d7035a0" }
 
 # https://github.com/casacore/python-casacore (used by potato)
 variable "PYTHON_CASACORE" { default = "v3.7.1" }
