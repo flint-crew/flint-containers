@@ -58,7 +58,7 @@ on:
         default: ""
         type: string
       aegean:
-        description: "Aegean: github.com/PaulHancock/Aegean"
+        description: "Aegean: github.com/flint-crew/treasure-island (e.g. v2.5.0)"
         required: false
         default: ""
         type: string

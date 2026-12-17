@@ -42,8 +42,8 @@ variable "POTATO" { default = "1f7a1e3fece16b152675f32ab7dd57ef0d7035a0" }
 # https://github.com/casacore/python-casacore (used by potato)
 variable "PYTHON_CASACORE" { default = "v3.7.1" }
 
-# https://github.com/PaulHancock/Aegean
-variable "AEGEAN" { default = "v2.3.4" }
+# https://github.com/flint-crew/treasure-island (flint's version of Aegean)
+variable "AEGEAN" { default = "v2.5.0" }
 
 # https://pypi.org/project/casatasks/ (NRAO only publishes wheels)
 variable "CASA" { default = "6.7.6.14" }
@@ -348,8 +348,11 @@ target "aegean" {
   contexts = {
     build-base   = "target:build-base"
     runtime-base = "target:runtime-base"
-    aegean-src   = git("https://github.com/PaulHancock/Aegean.git", AEGEAN)
+    aegean-src   = git("https://github.com/flint-crew/treasure-island.git", AEGEAN)
     uv           = "docker-image://${UV_IMAGE}"
+  }
+  args = {
+    AEGEAN = AEGEAN
   }
   tags       = tags("aegean")
   cache-from = cache_from("aegean")

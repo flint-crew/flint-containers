@@ -47,7 +47,7 @@ A tag built for a newer CPU exits at once with `Illegal instruction`.
 | `wsclean` | [WSClean](https://wsclean.readthedocs.io/) with [IDG](https://idg.readthedocs.io/) and [EveryBeam](https://everybeam.readthedocs.io/) | `wsclean` |
 | `aoflagger` | [AOFlagger](https://aoflagger.readthedocs.io/), without the GUI tools | `aoflagger` |
 | `potato` | [PotatoPeel](https://gitlab.com/Sunmish/potato) by Stefan Duchesne, with WSClean, python-casacore and (amd64 only) the casa image's `casa` command | `hot_potato`, `peel_configuration.py` |
-| `aegean` | [AegeanTools](https://github.com/PaulHancock/Aegean) by Paul Hancock | `BANE`, `aegean` |
+| `aegean` | [treasure-island](https://github.com/flint-crew/treasure-island), flint's version of [AegeanTools](https://github.com/PaulHancock/Aegean) by Paul Hancock | `BANE`, `aegean` |
 | `casa` | [CASA](https://casa.nrao.edu/) tasks from `casatasks` | `mstransform`, `cvel`, `gaincal`, `applycal` |
 | `askapsoft` | [ASKAPsoft](https://www.atnf.csiro.au/computing/software/askapsoft/sdp/docs/current) from CSIRO | `linmos` |
 | `rclone` | [rclone](https://rclone.org/), a static build | `rclone copy`, to archive products to a folder or an object store |
